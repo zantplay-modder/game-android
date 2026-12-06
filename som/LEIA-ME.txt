@@ -1,0 +1,23 @@
+AMBIENTES DO JOGO
+Coloque aqui os arquivos de áudio (mp3) com EXATAMENTE estes nomes. O jogo toca em loop e troca com transição suave ao mudar de lugar.
+Arquivo que não existir é ignorado (fica sem ambiente naquele lugar).
+
+amb-centro-dia.mp3      centro, de dia
+amb-centro-noite.mp3    centro, de noite (opcional: sem ele usa o de dia)
+amb-resid-dia.mp3       área residencial, de dia
+amb-resid-noite.mp3     área residencial, de noite (opcional)
+amb-rural-dia.mp3       área rural, de dia
+amb-rural-noite.mp3     área rural, de noite (opcional)
+amb-mata.mp3            mata da caçada
+amb-caverna.mp3         caverna da mata
+amb-subsolo.mp3         subsolo da 1ª Torre Ônix
+amb-torre2.mp3          andares da 2ª Torre Ônix
+
+Dicas: o arquivo precisa emendar bem do fim para o começo (loop sem corte), ficar em volume baixo/médio e não ter música, só sons de ambiente.
+Para mudar nomes ou incluir outros lugares, é a tabela AMB no começo de som.js.
+
+amb-interior-quieto.mp3  interiores comerciais quietos: mercado (e estoque), farmácia, padaria, Tem Tudo, posto, agropecuária, posto de saúde rural, penhores, ferro-velho, ourives (bares não)
+
+musica-90.mp3 / musica-104.mp3 / musica-119.mp3  músicas do show (75 s cada; primeira batida forte em 3,2 s). 90 = início, 104 = 3+ shows seguidos, 119 = 6+
+
+pixelado.mp3  trilha dos minigames de trabalho (bem baixinha, em loop): estoque, obra, lava-rápido, capina, garçom do Bar do Italiano, pesca, empilhadeira e sinuca. Show ao vivo, garçom da pista, dança e puzzles das dungeons ficam sem ela.
