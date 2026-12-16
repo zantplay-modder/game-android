@@ -1076,7 +1076,7 @@ function emBake(){
     g.globalAlpha=1;emLampada(lx);
   });
   // cantos escuros
-  var gr=g.createRadialGradient(120,100,60,120,100,150);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=gr;g.fillRect(0,0,240,176);
+  var gr=g.createRadialGradient(120,100,60,120,100,150);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
   EM.bg=g.getImageData(0,0,240,176);
 }
 function emColuna(o){ // coluna de concreto em perspectiva: base 8x8 no chão, corpo alto

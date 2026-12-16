@@ -297,7 +297,7 @@ function drawMausA(){
   if(B.y<=P.y||B.st==='morto'||B.st==='dorm'||B.st==='acorda')desenhaChefe();
   desenhaOndas();
   // penumbra nos cantos
-  var vg=g.createRadialGradient(120,100,70,120,100,160);vg.addColorStop(0,'rgba(4,6,10,0)');vg.addColorStop(1,'rgba(4,6,10,.62)');g.fillStyle=vg;g.fillRect(0,0,240,176);
+  var vg=g.createRadialGradient(120,100,70,120,100,160);vg.addColorStop(0,'rgba(4,6,10,0)');vg.addColorStop(1,'rgba(4,6,10,.62)');g.fillStyle=vg;g.fillRect(0,0,VW,VH);
 }
 window.SUBDRAW[K]=drawMausA;
 // o chefe à frente do jogador (mais abaixo na tela) e a barra de vida ficam por cima do jogador
@@ -399,7 +399,7 @@ function drawMausB(){
   // escuridão: só uma pequena área em volta do jogador enxerga; o encaixe tem uma luz fria própria
   var px=P.x,py=P.y-8,gr=g.createRadialGradient(px,py,8,px,py,66),b0=Math.min(.98,.94*fl);
   gr.addColorStop(0,'rgba(2,3,8,0)');gr.addColorStop(.55,'rgba(2,3,8,'+(b0*.55).toFixed(3)+')');gr.addColorStop(1,'rgba(2,3,8,'+b0.toFixed(3)+')');
-  g.fillStyle=gr;g.fillRect(-4,-4,250,190);
+  g.fillStyle=gr;g.fillRect(-4,-4,VW+10,VH+14);
   var lit=bossoD()||FIM.on;
   luzS(120,26,lit?18:10,lit?16:9,lit?'#4a90ff':'#2a8aa0',lit?.38+.1*Math.sin(t*4):.14+.05*Math.sin(t*2));
   if(lit)encaixeBrilho();

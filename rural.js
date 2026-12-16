@@ -1998,7 +1998,7 @@ function drawBarMalucoInt(){
   // fumaça de cigarro subindo das mesas e do balcão
   for(let i=0;i<6;i++){const ph=(t0*.12+i*.17)%1,sx=[30,68,98,168,40,120][i];ga((1-ph)*.18);R('#c8c4bc',sx+Math.round(Math.sin(t0*.8+i)*4+ph*10),100-Math.round(ph*60)-(i>3?20:0),6+Math.round(ph*8),2);ga(1)}
   ga(.08);for(let i=0;i<5;i++)R('#c8c4bc',Math.round((t0*4+i*61)%280)-30,40+i*14,40,4);ga(1); // névoa no teto
-  {const vg=g.createRadialGradient(120,106,60,120,106,150);vg.addColorStop(0,'rgba(8,4,2,0)');vg.addColorStop(1,'rgba(8,4,2,.5)');g.fillStyle=vg;g.fillRect(0,0,240,176)} // cantos mais escuros
+  {const vg=g.createRadialGradient(120,106,60,120,106,150);vg.addColorStop(0,'rgba(8,4,2,0)');vg.addColorStop(1,'rgba(8,4,2,.5)');g.fillStyle=vg;g.fillRect(0,0,VW,VH)} // cantos mais escuros
 }
 window.SUBDRAW.barmaluco=drawBarMalucoInt;
 // fregueses do interior (de verdade): baralho, mesa e sinuca
@@ -2687,7 +2687,7 @@ function drawCasaPInt(){
   // ---- saída: batente e capacho ----
   R('#4a3420',108,162,40,2);R('#6a4a2c',112,164,32,10);R('#8a6a3a',112,164,32,1);R(limpa?'#8a3a3a':'#4a3a28',116,166,24,5);
   // ---- penumbra à noite (sem abajur, a casa fica no escuro) ----
-  const esc=Math.max(0,.55-dl)*(L.luz?.35:1)*(L.janela?1:.55);if(esc>0){g.globalAlpha=Math.min(.5,esc*.8);R('#080a1e',0,0,240,176);g.globalAlpha=1}
+  const esc=Math.max(0,.55-dl)*(L.luz?.35:1)*(L.janela?1:.55);if(esc>0){g.globalAlpha=Math.min(.5,esc*.8);R('#080a1e',0,0,VW,VH);g.globalAlpha=1}
   if(L.luz&&dl<.55){for(const [r,a] of [[70,.05],[48,.06],[26,.08]]){g.globalAlpha=a;R('#ffe0a0',224-r,90-r*.6,r*2,r*1.2);g.globalAlpha=1}}
 }
 const sh=(x,y,w,h)=>{g.globalAlpha=.3;R('#060608',x,y,w,h);g.globalAlpha=1};
@@ -3471,7 +3471,7 @@ function pilar(x,y){x=Math.round(x);y=Math.round(y);R('#00000055',x-10,y-1,20,3)
   R('#1c1c28',x-7,y-26,14,27);R('#34344a',x-6,y-26,12,26);R('#44445c',x-5,y-26,4,26);R('#242434',x+3,y-26,3,26);
   R('#34344a',x-5,y-30,10,5);R('#44445c',x-4,y-30,5,4);R('#34344a',x-3,y-34,6,5);R('#44445c',x-2,y-34,2,4);R('#242434',x-4,y-16,8,1);R('#242434',x-3,y-9,6,1);R('#5a5a74',x-5,y-22,1,6)}
 function paintCaverna(){
-  R('#0a0a12',0,0,240,176);
+  R('#0a0a12',0,0,VW,VH);
   for(let y=40;y<176;y+=16)for(let x=0;x<240;x+=16){const q=hsr(x,y);R(q>.66?'#26263a':q>.33?'#20202f':'#1c1c28',x,y,16,16);if(q<.22){R('#30304a',x+3,y+5,7,1);R('#14141e',x+4,y+6,5,1)}if(q>.9){R('#14141e',x+2,y+8,12,1)}}
   // parede do fundo, com estalactites
   R('#14141e',0,0,240,48);
@@ -4005,7 +4005,7 @@ window.gcTick=gcTick;window.gcAcorda=gcAcorda;window.gcEntra=gcEntra;
 // ----- desenho -----
 function drawGuardaInt(){
   const T=typeof t==='number'?t:0,noite=gcNoite(),G=gcN();
-  R('#08070a',0,0,240,176);
+  R('#08070a',0,0,VW,VH);
   R('#2e241c',44,36,152,120);
   // parede do fundo (tábuas), lambri e rodapé
   R('#8a7a64',48,40,144,36);for(let x=48;x<192;x+=6)R('#7e6e5a',x,40,1,36);

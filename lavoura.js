@@ -1,11 +1,11 @@
 // SERVIÇO DE LAVOURA (Fazenda do Celeiro): um NPC fica no portão da fazenda quando há serviço (de 7 em 7 dias, das 7h às 15h).
 // Minigame de trator: plante e regue uma lavoura grande antes do tempo acabar. Precisa do diploma de Ofícios.
 // Dificuldades: tempo, tanque de água e caixa de sementes pequenos (reabastecer no poço e na caixa), pedras e tocos,
-// lama que segura o trator, vacas atravessando o campo, corvos que comem sementes e o volante fugindo quando se está bêbado.
+// lama que segura o trator, vacas atravessando o campo e o volante fugindo quando se está bêbado.
 (function(){
 'use strict';
-var LAV={dur:210,meta:.9,paga:20000,hDur:3,semana:7,agua:60,sem:80,
-  W:400,H:288,FX:40,FY:44,COLS:20,ROWS:12,CS:16,vel:62,
+var LAV={dur:158,meta:.9,paga:12000,hDur:3,semana:7,agua:45,sem:60,
+  W:320,H:288,FX:40,FY:44,COLS:15,ROWS:12,CS:16,vel:62, // lote 25% menor (15x12=180 células, antes 20x12=240); tempo, tanque e caixa na mesma proporção
   poco:[18,96],caixa:[18,200],raio:26,
   ini:7,fim:15,nome:'Hélio',gx:652,gy:382};
 var NOME=LAV.nome;
@@ -40,7 +40,7 @@ function render(){
   $('bag').innerHTML=h;
 }
 EXTR.lav=render;
-var CONV=['Lavoura boa é a que se cuida todo dia. Quem planta e esquece, colhe mato.','Corvo é esperto. Se ele vê a semente descoberta, não perdoa.','Esse trator já passou por três donos. Dos três, eu sou o que menos bateu.','Vaca no meio da lavoura é o pior pesadelo. Ela não sai do lugar por ninguém.','Quando chove forte a lama não deixa nem o trator andar. Aí eu fico em casa tomando café.'],convI=0;
+var CONV=['Lavoura boa é a que se cuida todo dia. Quem planta e esquece, colhe mato.','Esse trator já passou por três donos. Dos três, eu sou o que menos bateu.','Vaca no meio da lavoura é o pior pesadelo. Ela não sai do lugar por ninguém.','Quando chove forte a lama não deixa nem o trator andar. Aí eu fico em casa tomando café.'],convI=0;
 function fala(){
   if(dlg||P.dead)return;
   if(!NT.lavViu){NT.lavViu=1;return talk([[NOME,'Bom dia. Sou o Hélio, cuido das lavouras desta fazenda.'],[NOME,'Quando sobra serviço, eu fico aqui no portão esperando alguém. Costuma ser uma vez por semana.']],function(){escolha('ini','Precisando de algo?')})}
@@ -54,14 +54,15 @@ EXTH.lav=function(j){
       lembrar('lav0',NOME,'O Hélio, da Fazenda do Celeiro, só põe gente no trator com o diploma de Ofícios da Construção do SEINAO, a escola do centro. Paga a inscrição, faz as 3 aulas (uma por dia) e volta com o diploma.');
       return talk([['Você','Tem serviço para mim?'],[NOME,'Tem, mas eu não entrego trator para quem não tem diploma de Ofícios. É exigência do seguro.'],[NOME,'No centro tem o SEINAO. Faz o curso de Ofícios da Construção e volta aqui.']]);
     }
-    lembrar('lav1',NOME,'Fazenda do Celeiro, serviço de lavoura: dirigir o trator numa lavoura grande e plantar e regar tudo antes de o tempo acabar. Uma vez por semana, paga '+fm(LAV.paga)+'.');
+    lembrar('lav1',NOME,'Fazenda do Celeiro, serviço de lavoura: dirigir o trator na lavoura e plantar e regar tudo antes de o tempo acabar. Uma vez por semana, paga '+fm(LAV.paga)+'.');
     var L=[['Você','Tem serviço para mim?'],
-      [NOME,'Tem. Uma lavoura grande lá nos fundos e eu estou sem ninguém para o trator.'],
-      [NOME,'F troca entre plantadeira e regador. Planta tudo e depois rega. Precisa fechar '+Math.round(LAV.meta*100)+'% dos dois em '+Math.floor(LAV.dur/60)+' min e '+(LAV.dur%60)+' s.'],
+      [NOME,'Tem. A lavoura lá dos fundos está esperando e eu estou sem ninguém para o trator.'],
+      [NOME,'F troca entre desligado, plantadeira e regador. Planta tudo e depois rega. Precisa fechar '+Math.round(LAV.meta*100)+'% dos dois em '+Math.floor(LAV.dur/60)+' min e '+(LAV.dur%60)+' s.'],
       [NOME,'O tanque e a caixa de sementes são pequenos: reabastece no poço e na caixa, ali na lateral.'],
-      [NOME,'Cuidado com pedra, toco e lama. Vaca atravessando o campo: atropelou, está fora. Corvo também come semente, passa perto que ele sai.'],
-      [NOME,'Pago '+fm(LAV.paga)+'. Só tem esse serviço por semana, então não erra.']];
-    if(P.L>=80)L.push([NOME,'Esse cheiro de pinga... o volante vai fugir de você. Já avisei.']);
+      [NOME,'Cuidado com pedra e toco: cada batida custa uns segundos, e na quarta o trator quebra. A lama deixa tudo mais devagar.'],
+      [NOME,'Vaca atravessando o campo: atropelou, está fora.'],
+      [NOME,'Pago '+fm(LAV.paga)+' se fechar o serviço. Só tem esse por semana, então não erra.']];
+    if(P.L>=80)L.push([NOME,'Esse cheiro de pinga... se você passar da conta, o volante foge de você. Já avisei.']);
     return talk(L,function(){escolha('go','Topa?')});
   }
   if(j!=='lav_go')return;
@@ -88,17 +89,17 @@ function monta(){
   function livre(i,j,w,h){for(var a=i;a<i+w;a++)for(var b=j;b<j+h;b++){if(a<0||b<0||a>=C||b>=Rw||usados[a+','+b])return false}return true}
   function marca(i,j,w,h){for(var a=i;a<i+w;a++)for(var b=j;b<j+h;b++)usados[a+','+b]=1}
   function sorteia(w,h,tent){for(var n=0;n<(tent||60);n++){var i=1+Math.floor(Math.random()*(C-2-w)),j=Math.floor(Math.random()*(Rw-h+1));if(livre(i,j,w,h)&&livre(i-1,j-1,w+2,h+2))return [i,j]}return null}
-  for(k=0;k<7;k++){var q=sorteia(1,1);if(q){marca(q[0],q[1],1,1);rocks.push({i:q[0],j:q[1]});g_[q[1]*C+q[0]].ok=0}}
-  for(k=0;k<3;k++){var q2=sorteia(1,1);if(q2){marca(q2[0],q2[1],1,1);stumps.push({i:q2[0],j:q2[1]});g_[q2[1]*C+q2[0]].ok=0}}
-  for(k=0;k<5;k++){var q3=sorteia(2,2);if(q3){marca(q3[0],q3[1],2,2);mud.push({i:q3[0],j:q3[1]})}}
-  var cows=[{y:LAV.FY+3*LAV.CS+8,x:LAV.FX+60,dir:1,pause:0,pt:0},{y:LAV.FY+8*LAV.CS+8,x:LAV.FX+250,dir:-1,pause:1.5,pt:0}];
+  for(k=0;k<5;k++){var q=sorteia(1,1);if(q){marca(q[0],q[1],1,1);rocks.push({i:q[0],j:q[1]});g_[q[1]*C+q[0]].ok=0}}
+  for(k=0;k<2;k++){var q2=sorteia(1,1);if(q2){marca(q2[0],q2[1],1,1);stumps.push({i:q2[0],j:q2[1]});g_[q2[1]*C+q2[0]].ok=0}}
+  for(k=0;k<4;k++){var q3=sorteia(2,2);if(q3){marca(q3[0],q3[1],2,2);mud.push({i:q3[0],j:q3[1]})}}
+  var cows=[{y:LAV.FY+3*LAV.CS+8,x:LAV.FX+45,dir:1,pause:0,pt:0},{y:LAV.FY+8*LAV.CS+8,x:LAV.FX+190,dir:-1,pause:1.5,pt:0}];
   return {g:g_,rocks:rocks,stumps:stumps,mud:mud,cows:cows,total:g_.filter(function(c){return c.ok}).length};
 }
 function comeca(){
   var m=monta();
   mg.st='task';mg.t=0;
   mg.c={t:0,x:LAV.FX-14,y:LAV.FY+LAV.ROWS*LAV.CS/2,fx:1,fy:0,modo:0,agua:LAV.agua,sem:LAV.sem,np:0,nw:0,
-    g:m.g,rocks:m.rocks,stumps:m.stumps,mud:m.mud,cows:m.cows,total:m.total,crows:[],corvoT:14,danos:0,cd:0,stun:0,
+    g:m.g,rocks:m.rocks,stumps:m.stumps,mud:m.mud,cows:m.cows,total:m.total,danos:0,cd:0,stun:0,
     msg:'',mt:0,fim:null,fimT:0,fx_:[],rod:0,mov:false,fill:0,perdeu:0};
   say_('Pegue as sementes na caixa e comece pela plantadeira (F).',4);
 }
@@ -191,19 +192,6 @@ function passo(dt){
     }
     if(!c.fim&&Math.abs(c.x-w.x)<9&&Math.abs(c.y-4-w.y)<8){c.fim='vaca';c.fimT=0;say_('Atropelou a vaca!',3)}
   });
-  // corvos: pousam numa célula plantada e seca; saem se o trator chega perto, senão comem
-  c.corvoT-=dt;
-  if(c.corvoT<=0&&c.crows.length<2){
-    var cand=[];c.g.forEach(function(cc,idx){if(cc.p&&!cc.w&&cc.ok&&!c.crows.some(function(q){return q.idx===idx}))cand.push(idx)});
-    if(cand.length){var idx=cand[Math.floor(Math.random()*cand.length)];c.crows.push({idx:idx,t:0});say_('Corvo na plantação! Chegue perto para espantar.',2.2)}
-    c.corvoT=7+Math.random()*4;
-  }
-  c.crows.forEach(function(q){
-    q.t+=dt;var i=q.idx%LAV.COLS,j=Math.floor(q.idx/LAV.COLS),qx=LAV.FX+i*CS+CS/2,qy=LAV.FY+j*CS+CS/2;
-    if(Math.hypot(c.x-qx,c.y-qy)<28){q.fora=1;for(var f=0;f<4;f++)c.fx_.push({x:qx,y:qy-4,vx:(Math.random()-.5)*50,vy:-30,l:.4,col:'#14141c'})}
-    else if(q.t>3.2){var cc=c.g[q.idx];if(cc.p&&!cc.w){cc.p=0;c.np--;say_('O corvo comeu as sementes!',1.8)}q.fora=1}
-  });
-  c.crows=c.crows.filter(function(q){return !q.fora});
   c.fx_.forEach(function(p){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=80*dt});c.fx_=c.fx_.filter(function(p){return p.l>0});
   var p=pct(c);
   if(!c.fim&&p.p>=LAV.meta&&p.w>=LAV.meta){c.fim='ok';c.fimT=0}
@@ -261,11 +249,6 @@ function vaca(w,T){
   var hx=s>0?x+7:x-11;Q('#14141c',hx,y-10,5,6);Q('#e8b8a0',hx+(s>0?1:0),y-8,4,4);Q('#14141c',hx+(s>0?3:1),y-8,1,1);Q('#d8d0a8',hx+(s>0?1:2),y-11,2,2);
   Q('#e8b8a0',s>0?x-9:x+8,y-6,1,3);
 }
-function corvo(x,y,T,t0){
-  var asa=Math.floor(T*10)%2;
-  Q('#00000040',x-3,y+3,7,2);Q('#14141c',x-3,y-2,7,4);Q('#2a2a34',x-2,y-2,5,1);Q('#14141c',x+3,y-4,3,3);Q('#e8a838',x+6,y-3,2,1);Q('#14141c',x-5,y-1+(asa?-2:0),3,2);
-  if(t0>2.2&&Math.floor(T*6)%2){Q('#ff4a3a',x-1,y-8,2,2)}
-}
 function poco(x,y,T){
   Q('#00000050',x-12,y+8,26,4);
   Q('#14141c',x-11,y-4,24,14);Q('#8a8e96',x-10,y-3,22,12);Q('#b4b8c0',x-10,y-3,22,2);Q('#5a5e66',x-9,y+4,20,4);Q('#1a3a5a',x-6,y,14,6);Q('#4a8ac0',x-5,y+1,12,2);
@@ -305,7 +288,6 @@ function desenha(){
   Q('#2a1c10',LAV.FX-2,LAV.FY-2,LAV.COLS*CS+4,2);Q('#2a1c10',LAV.FX-2,LAV.FY+LAV.ROWS*CS,LAV.COLS*CS+4,2);
   if(c){
     c.mud.forEach(function(m){lama(LAV.FX+m.i*CS,LAV.FY+m.j*CS)});
-    c.crows.forEach(function(q){var ci=q.idx%LAV.COLS,cj=Math.floor(q.idx/LAV.COLS);corvo(LAV.FX+ci*CS+8-CX+CX,LAV.FY+cj*CS+6,T,q.t)});
   }
   // objetos e pessoas de trás para a frente
   var L=[{y:LAV.poco[1]+8,f:function(){poco(LAV.poco[0],LAV.poco[1],T)}},{y:LAV.caixa[1]+8,f:function(){caixaSem(LAV.caixa[0],LAV.caixa[1])}}];
@@ -347,7 +329,7 @@ function desenha(){
     mgTx('Feche '+Math.round(LAV.meta*100)+'% dos dois antes do tempo acabar.',120,77,'#e8e0d0','center',6);
     mgTx('Reabasteça água no poço e sementes na caixa, nas laterais.',120,88,'#e8e0d0','center',6);
     mgTx('Pedra e toco: -4 s (4 batidas e acabou). Lama: devagar.',120,99,'#ffd0a0','center',6);
-    mgTx('Atropelou uma vaca? Fim do serviço. Espante os corvos.',120,110,'#ff9a8a','center',6);
+    mgTx('Atropelou uma vaca? Fim do serviço.',120,110,'#ff9a8a','center',6);
     mgTx(Math.floor(T*2)%2?'E: começar':'',120,132,'#e8c14a','center',8);
   }
   if(c&&c.fim){

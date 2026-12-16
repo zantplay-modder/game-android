@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alcoholic Simulator Testes</title>
+<title>Alcoholic Simulator</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +91,7 @@ const $=id=>document.getElementById(id);
 // Cores do jogador: o essencial mora aqui, para o jogo nunca quebrar. O aparencia.js (opcional) escreve por cima destas cores e traz as roupas; sem ele o visual é o de fábrica.
 var AP={J:'#4d5a42',JL:'#64735a',JS:'#3a4432',JS2:'#3d4a34',JZ:'#2f3828',JG:'#8a8478',C:'#2a2f3a',CS:'#1e222b',terno:false,peito:function(){}};
 let VX0=-1e9,VX1=1e9,VY0=-1e9,VY1=1e9;
+let VW=240,VH=176; // tamanho (em pixels do jogo) da área visível: 240x176 por padrão; telalarga.js alarga nas ruas
 // Objetos altos (placas): redesenhados por cima de quem passa ATRÁS deles (y menor que a base). OVR = fixos; FOVR = recalculados a cada quadro.
 const OVR=[],FOVR=[];
 const ovr=(s,x,y,w,h,by,f)=>OVR.push({s,x,y,w,h,by,f});
@@ -678,8 +679,8 @@ function drawCut(){
   if(tt<CUT.pan*.5){const bl=Math.floor(tt*2)%2;g.fillStyle='#e8e0d0';g.font='bold 8px monospace';if(bl)g.fillText('...',px+10,py-2)}
   // fade final
   g.setTransform(1,0,0,1,0,0);
-  const f0=CUT.pan+CUT.hold;if(tt>f0){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-f0)/CUT.fade).toFixed(2)+')';g.fillRect(0,0,240,176)}
-  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,240,176);
+  const f0=CUT.pan+CUT.hold;if(tt>f0){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-f0)/CUT.fade).toFixed(2)+')';g.fillRect(0,0,VW,VH)}
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,VW,VH);
 }
 // ---------- Serviço na obra: rodízio de tarefas ----------
 const BL={pago:6000,min:3000,dia:-1,horas:2,fimDia:18,n:0,meta:4};
@@ -808,7 +809,7 @@ function drawMg(){mgT=[];if(mg.ext&&window.MINI)window.MINI.draw();else drawMg0(
 function drawMg0(){
   if(mg.tur){
     g.setTransform(1,0,0,1,0,0);VX0=-4;VX1=246;VY0=-4;VY1=180;
-    drawEstoque();g.globalAlpha=.55;R('#000',0,0,240,176);g.globalAlpha=1;
+    drawEstoque();g.globalAlpha=.55;R('#000',0,0,VW,VH);g.globalAlpha=1;
     R('#1b1d26',20,26,200,124);R('#e8c14a',22,28,196,120);R('#1b1d26',24,30,192,116);
     // ícones: caixa leve e caixa frágil
     for(const [bx,c] of [[36,'#a8844e'],[190,'#b8a888']]){R(c,bx,40,12,9);R('#d9cfc0',bx+5,40,1,9);R('#7a5e34',bx,48,12,1)}
@@ -823,7 +824,7 @@ function drawMg0(){
   if(mg.cap)return drawCap();
   if(mg.gc)return drawGc();
   g.setTransform(1,0,0,1,0,0);VX0=-4;VX1=246;VY0=-4;VY1=180;
-  R('#7f6f55',0,0,240,176);for(let y=0;y<176;y+=16)for(let x=0;x<240;x+=16)if((x+y)/16%2)R('#877759',x,y,16,16);
+  R('#7f6f55',0,0,VW,VH);for(let y=0;y<176;y+=16)for(let x=0;x<240;x+=16)if((x+y)/16%2)R('#877759',x,y,16,16);
   R('#3e5878',0,0,240,18);R('#8aa0b8',0,0,240,2);
   if(mg.st==='intro'){
     R('#1b1d26',20,34,200,108);R('#e8c14a',22,36,196,104);R('#1b1d26',24,38,192,100);
@@ -1317,13 +1318,19 @@ function drawHall(){
   }
   g.globalAlpha=1;
 }
+function ajustaVista(){ // largura da tela: alarga só nas ruas e fora de minigames/cutscenes; nos interiores volta ao quadro 240x176
+  const rua=(sc==='city'||sc==='resid'||sc==='rural'||sc==='favela')&&!mg.on&&!cut.on&&!est&&!cela.on&&!window.alcIntroOn&&!document.querySelector('#mn.bg.on');
+  const w=rua&&window.TELA_W?Math.max(240,Math.min(window.TELA_W,SC[sc].w-(SC[sc].xmin||0))):240;
+  if(cv.width!==w){cv.width=w;VW=w;window.dispatchEvent(new Event('vista'))}
+}
 function draw(){
+  ajustaVista();
   if(mg.on){drawMg();return}
   if(cut.on){drawCut();return}
   if(est){drawEst();return}
   if(cela.on){drawCela();return}
   const sh=(P.st>=1?Math.sin(t*45)*P.st*.6:0)+(window.alcTremor?window.alcTremor():0);
-  const dl=daylight();cam=Math.max(sc==='city'?camXmin():(SC[sc].xmin||0),Math.min(SC[sc].w-240,Math.round(P.x-120)));VX0=cam-4;VX1=cam+246;camY=Math.max(0,Math.min((SC[sc].h||176)-176,Math.round(P.y-100)));if(window.__foto){cam=Math.max(sc==='city'?camXmin():(SC[sc].xmin||0),Math.min(SC[sc].w-240,Math.round(window.__foto[0])));camY=Math.max(0,Math.min((SC[sc].h||176)-176,Math.round(window.__foto[1])));VX0=cam-4;VX1=cam+246;VY0=camY-4;VY1=camY+180}VY0=camY-4;VY1=camY+180;g.setTransform(1,0,0,1,Math.round(sh-cam),Math.round(sh*.5-camY));
+  const dl=daylight();cam=Math.max(sc==='city'?camXmin():(SC[sc].xmin||0),Math.min(SC[sc].w-VW,Math.round(P.x-VW/2)));VX0=cam-4;VX1=cam+VW+6;camY=Math.max(0,Math.min((SC[sc].h||176)-176,Math.round(P.y-100)));if(window.__foto){cam=Math.max(sc==='city'?camXmin():(SC[sc].xmin||0),Math.min(SC[sc].w-VW,Math.round(window.__foto[0])));camY=Math.max(0,Math.min((SC[sc].h||176)-176,Math.round(window.__foto[1])));VX0=cam-4;VX1=cam+VW+6;VY0=camY-4;VY1=camY+180}VY0=camY-4;VY1=camY+180;g.setTransform(1,0,0,1,Math.round(sh-cam),Math.round(sh*.5-camY));
   R('#0d0b10',-4,-4,250,190);
   if(sc!=='room'){({city:drawCity,shop:drawShop,pharm:drawPharm,office:drawOffice,bar:drawBar,luxo:drawLuxo,boate:drawBoate,junk:drawJunk,sala:drawSala,garagem:drawGaragem,garagemC:drawGaragem,garagemA:drawGaragem,estoque:drawEstoque,delegacia:drawDelegacia,postoR:drawPostoR,padaria:drawPadaria,temtudo:drawTemTudo,resid:drawResid,obraCasa:drawObraCasa,seinao:drawSeinao,igreja:drawIgrejaInt,baritaliano:(window.drawBarItalianoInt||drawBar),mansao:(window.drawMansaoInt||drawBar),sete:(window.drawSeteInt||drawBar),casaab:(window.drawCasaabInt||drawBar),penhor:(window.drawPenhorInt||drawBar),aurum:(window.drawAurumInt||drawBar),ourives:(window.drawOurivesInt||drawBar),recep:(window.drawRecepInt||drawBar),aptor:(window.drawAptorInt||drawBar),casal:(window.drawCasalInt||drawBar),...(window.SUBDRAW||{})})[sc]()}else{
   // ===== QUARTO (só visual; móveis nos mesmos lugares e tamanhos) =====
@@ -1524,11 +1531,11 @@ function draw(){
   drawHall();
   if((sc==='city'||sc==='resid'||sc==='rural'||sc==='favela')&&dl<1){
     g.setTransform(1,0,0,1,0,0);
-    g.fillStyle='rgba(8,12,40,'+(.5*(1-dl)).toFixed(2)+')';g.fillRect(0,0,240,176);
+    g.fillStyle='rgba(8,12,40,'+(.5*(1-dl)).toFixed(2)+')';g.fillRect(0,0,VW,VH);
     g.setTransform(1,0,0,1,Math.round(sh-cam),Math.round(sh*.5-camY));
     g.globalCompositeOperation='lighter';
     for(const [lx,ly] of (sc==='resid'?RLAMPG:sc==='rural'?window.RURLAMPG:sc==='favela'?window.FAVLAMPG:LAMPS)){
-      if(lx<cam-34||lx>cam+274||ly<camY-34||ly>camY+210)continue;
+      if(lx<cam-34||lx>cam+VW+34||ly<camY-34||ly>camY+210)continue;
       const gl=g.createRadialGradient(lx,ly,2,lx,ly,34);
       gl.addColorStop(0,'rgba(255,214,130,'+(.55*(1-dl)).toFixed(2)+')');gl.addColorStop(1,'rgba(255,214,130,0)');
       g.fillStyle=gl;g.fillRect(lx-34,ly-34,68,68);
@@ -1541,15 +1548,15 @@ function draw(){
   const r=46+P.L*1.45+(P.st>=1?Math.sin(t*30)*3:0)-darkK*12;
   g.setTransform(1,0,0,1,Math.round(sh),Math.round(sh*.5));const gr=g.createRadialGradient(px-cam,py-6-camY,r*.25,px-cam,py-6-camY,r);
   gr.addColorStop(0,'rgba(5,3,8,0)');gr.addColorStop(1,'rgba(5,3,8,'+(P.dead?1:((.8-.3*Math.min(1,P.L/60))*(sc==='room'?1:FB()+(1-FB())*(1-Math.min(1,P.L/30)))).toFixed(2))+')');
-  g.fillStyle=gr;g.fillRect(-4,-4,250,190);
-  if(flash>0){g.fillStyle='rgba(168,50,62,'+Math.min(.5,flash*1.5)+')';g.fillRect(-4,-4,250,190)}
-  if(H.length&&!P.dead){const vg=g.createRadialGradient(120,88,40,120,88,150),pu=.5+.5*Math.sin(t*5);vg.addColorStop(0,'rgba(40,0,10,0)');vg.addColorStop(1,'rgba(40,0,10,'+Math.min(.5,H.length*.04+pu*.06).toFixed(2)+')');g.fillStyle=vg;g.fillRect(-4,-4,250,190)}
+  g.fillStyle=gr;g.fillRect(-4,-4,VW+10,VH+14);
+  if(flash>0){g.fillStyle='rgba(168,50,62,'+Math.min(.5,flash*1.5)+')';g.fillRect(-4,-4,VW+10,VH+14)}
+  if(H.length&&!P.dead){const vg=g.createRadialGradient(VW/2,88,40,VW/2,88,150),pu=.5+.5*Math.sin(t*5);vg.addColorStop(0,'rgba(40,0,10,0)');vg.addColorStop(1,'rgba(40,0,10,'+Math.min(.5,H.length*.04+pu*.06).toFixed(2)+')');g.fillStyle=vg;g.fillRect(-4,-4,VW+10,VH+14)}
   drawViagem();
 }
 
 function loop(n){
   const dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;cd=Math.max(0,cd-dt);
-  if(window.pausa){(window.pausaDraw||draw)();requestAnimationFrame(loop);return} // menu aberto (save.js)
+  if(window.pausa){if(window.pausaDraw)ajustaVista();(window.pausaDraw||draw)();requestAnimationFrame(loop);return} // menu aberto (save.js)
   if(mt>0){mt-=dt;if(mt<=0)$('msg').textContent=''}
   animStep(dt);
   if(etanol>0){etanol=Math.max(0,etanol-dt);P.L=100}
@@ -1597,6 +1604,7 @@ $('bag').addEventListener('click',itemClick);$('mm').addEventListener('click',it
 <script src="resid.js"></script>
 <script src="mecanicas.js"></script>
 <script>reset();requestAnimationFrame(loop);</script>
+<script src="gtd.js"></script>
 <script src="save.js"></script>
 <script src="intro.js"></script>
 <script src="notebook.js"></script>
@@ -1650,7 +1658,7 @@ $('bag').addEventListener('click',itemClick);$('mm').addEventListener('click',it
 <script src="cheats.js"></script>
 <script src="som.js"></script>
 <script src="superdose.js"></script>
-<script src="escala.js"></script>
+<script src="telalarga.js"></script>
 <script src="retro.js"></script>
 <script src="postorural.js"></script>
 <script src="favela.js"></script>

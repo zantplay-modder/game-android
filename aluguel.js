@@ -37,7 +37,7 @@ function pagar(h){
   if(money<h.valor)return false;
   money-=h.valor;
   if(h.st.despejado){h.st.despejado=false;h.st.entregue=false;h.st.due=day()+ciclo(h)}
-  else h.st.due+=ciclo(h);
+  else h.st.due=Math.max(h.st.due+ciclo(h),day()+1);
   h.st.aviso=-1;
   return true;
 }
@@ -182,7 +182,7 @@ function html(){
   var ls=lista(),h='';
   var preso=!!(window.carroPreso&&carroPreso()),semGas=!preso&&!(carro.gas>0),pr=principal(),ativas=ls.filter(ativa).length;
   ls.forEach(function(c){
-    var s=c.propria?['Própria','ok']:situacao(c),op=!c.propria&&aberta(c)&&!c.st.despejado,tem=money>=c.valor;
+    var s=c.propria?['Própria','ok']:situacao(c),op=!c.propria&&(c.st.despejado||aberta(c)),tem=money>=c.valor;
     h+='<div class="cx"><h2>'+(ls.length>1?c.nome:'Aluguel')+(pr&&pr.id===c.id?' ★':'')+'</h2>'
      +(c.propria?'<div class="ln"><span>Contrato</span><b>Vitalício</b></div>':'<div class="ln"><span>Valor</span><b>'+fm2(c.valor)+'</b></div>')
      +(c.st.entregue||c.propria?'':'<div class="ln"><span>Vencimento</span><b>Dia '+c.st.due+'</b></div>')
@@ -199,10 +199,10 @@ function html(){
       if(confEntrega===c.id)h+='<p class="ruim">Entregar '+c.nome+'? A casa fica trancada e sem cobrança'+(c.u&&c.u.deposito?'; seus itens continuam no depósito':'')+'. Para voltar, é só pagar o aluguel.</p><button data-ap="entregar" data-casa="'+c.id+'">Sim, entregar</button><button data-ap="cancela">Não</button>';
       else h+='<button data-ap="entregar" data-casa="'+c.id+'">Entregar '+(ls.length>1?c.nome.toLowerCase():'a casa')+'</button>';
     }
-    if(op)h+='<button data-ap="pagar" data-casa="'+c.id+'"'+(tem?'':' disabled')+'>Pagar'+(ls.length>1?' '+c.nome.toLowerCase():' aluguel')+'</button>'+(tem?'':' <span class="ruim">Falta dinheiro.</span>');
+    if(op)h+='<button data-ap="pagar" data-casa="'+c.id+'"'+(tem?'':' disabled')+'>'+(c.st.despejado?'Pagar e reativar':'Pagar')+(ls.length>1?' '+c.nome.toLowerCase():(c.st.despejado?'':' aluguel'))+'</button>'+(tem?'':' <span class="ruim">Falta dinheiro.</span>');
   });
   h+='<div class="ln"><span>Seu dinheiro</span><b>'+fm2(money)+'</b></div>';
-  if(!ls.some(function(c){return !c.propria&&aberta(c)&&!c.st.despejado}))h+='<div class="dim">Nenhuma cobrança aberta para pagar agora. A próxima abre faltando '+ALUGUEL.abre+' dias para o vencimento.</div>';
+  if(!ls.some(function(c){return !c.propria&&(aberta(c)||c.st.despejado)}))h+='<div class="dim">Nenhuma cobrança aberta para pagar agora. A próxima abre faltando '+ALUGUEL.abre+' dias para o vencimento.</div>';
   if(msgPago)h+='<p class="ok">'+msgPago+'</p>';
   h+='<p class="dim">O aluguel é cobrado a cada 2 semanas. Atrasou, perde a casa até pagar.</p>';
   if(ativas>1)h+='<p class="dim">Viagem rápida: de carro, sem gastar gasolina, só entre casas ativas. A casa principal é onde você acorda depois de um apagão.</p>';
@@ -224,6 +224,6 @@ registra();
 function dep(id){var h=achar(id);if(!h||!h.st)return null;return h.st.dep||(h.st.dep={})}
 // cenas das moradias do jogador (qualquer uma que ele tenha ou já tenha tido), inclusive a recepção do prédio quando é dono do apartamento: o procurado pela polícia pode entrar nelas
 window.casaMinha=function(s){try{return lista().some(function(h){return h.cenas.indexOf(s)>=0})||(s==='recep'&&!!casas().ap12)}catch(e){return false}};
-window.alcAluguel={pagar:function(){return pagar(achar('ini'))},pagarId:function(id){var h=achar(id);return h?pagar(h):false},estado:function(){return aluguel},unidade:function(id){return casas()[id]||null},lista:lista,alugar:alugar,entregar:function(id){var h=achar(id);if(h&&!h.st.despejado)entregar(h)},entregarInicial:entregarInicial,
+window.alcAluguel={renovavel:function(id){var h=achar(id);return !!h&&!h.propria&&!h.st.despejado&&aberta(h)},pagar:function(){return pagar(achar('ini'))},pagarId:function(id){var h=achar(id);return h?pagar(h):false},estado:function(){return aluguel},unidade:function(id){return casas()[id]||null},lista:lista,alugar:alugar,entregar:function(id){var h=achar(id);if(h&&!h.st.despejado)entregar(h)},entregarInicial:entregarInicial,
   inicialAtiva:function(){return !aluguel.despejado},dep:dep,acordar:acordar,ativaAtual:ativaAtual};
 })();

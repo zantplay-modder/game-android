@@ -25,7 +25,7 @@ window.fichaN=fichaN;window.polCrime=polCrime;window.fichaLimpa=fichaLimpa;
 const FICHA_VE_PED=45,FICHA_VE_CAR=50; // distância (px) em que a polícia comum te reconhece com honra baixa e ficha suja (antes 85 e 95)
 function polFichaVigia(){
   if(!honraSuja()||ehProcurado()||P.dead||(sc!=='city'&&sc!=='resid'))return;
-  const perto=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<r&&x>cam-8&&x<cam+248&&y>camY-4&&y<camY+190&&polVe(x,y,P.x,P.y);
+  const perto=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<r&&x>cam-8&&x<cam+VW+8&&y>camY-4&&y<camY+190&&polVe(x,y,P.x,P.y);
   let viu=false;
   for(const o of PED)if(o.pol&&!o.busca&&!o.conv&&!o.caido&&!o.dead){const [x,y]=pedPos(o);if(perto(x,y,FICHA_VE_PED)){viu=true;break}}
   if(!viu)for(const o of CARS)if(o.pol&&!o.busca&&!o.dead){const [x,y]=carPos(o);if(perto(x,y,FICHA_VE_CAR)){viu=true;break}}
@@ -128,10 +128,10 @@ function polSpawn(dt){
   const n=nivelProc(),atual=PED.filter(o=>o.busca&&!o.caido&&!o.dead&&o.estado!=='sai').length;
   if(atual>=PROC_QTD[n]){polSpT=1;return}
   polSpT=1.2+Math.random()*1.8;
-  const ls=PEDL.filter(l=>!l[4]&&(l[0]==='h'?(l[1]>camY-4&&l[1]<camY+186):(l[1]>cam-4&&l[1]<cam+244)));
+  const ls=PEDL.filter(l=>!l[4]&&(l[0]==='h'?(l[1]>camY-4&&l[1]<camY+186):(l[1]>cam-4&&l[1]<cam+VW+4)));
   if(!ls.length)return;
   const l=ls[Math.floor(Math.random()*ls.length)],lado=Math.random()<.5?1:-1;
-  const p=l[0]==='h'?(lado>0?cam-16:cam+256):(lado>0?camY-16:camY+192);
+  const p=l[0]==='h'?(lado>0?cam-16:cam+VW+16):(lado>0?camY-16:camY+192);
   if(p<l[2]||p>l[3])return;
   const [x,y]=l[0]==='h'?[p,l[1]]:[l[1],p];
   if(hit(x,y)||pedBeco(x,y)||Math.hypot(x-P.x,y-P.y)<POL_DMIN)return;
@@ -158,7 +158,7 @@ function polBuscaStep(o,dt){
   let vx=0,vy=0,sp=30;
   if(!ehProcurado())o.estado='sai';
   if(o.estado==='sai'){
-    const ax=o.x-(cam+120),ay=o.y-(camY+88),m=Math.hypot(ax,ay)||1;vx=ax/m;vy=ay/m;sp=24;
+    const ax=o.x-(cam+VW/2),ay=o.y-(camY+88),m=Math.hypot(ax,ay)||1;vx=ax/m;vy=ay/m;sp=24;
     if(!pedVisivel(o)){o.dead=true;return}
   }else{
     const ve=polGraca<=0&&dist<PROC_VER[n]&&polVe(o.x,o.y,P.x,P.y);
@@ -207,8 +207,8 @@ function polCarSpawn(dt){
   const cand=[];
   for(const ax of ['h','v'])for(const rd of ax==='h'?HR:VR)for(const d of [1,-1]){
     const hz=ax==='h',fx=carFx(ax,rd,d);
-    if(!(hz?(fx>camY-6&&fx<camY+182):(fx>cam-6&&fx<cam+246)))continue;
-    const p=hz?(d>0?cam-34:cam+274):(d>0?camY-34:camY+210);
+    if(!(hz?(fx>camY-6&&fx<camY+182):(fx>cam-6&&fx<cam+VW+6)))continue;
+    const p=hz?(d>0?cam-34:cam+VW+34):(d>0?camY-34:camY+210);
     const lo=hz?rd.a:rd.y0,hi=hz?rd.b:rd.y1;
     if(Math.hypot((hz?p:fx)-P.x,(hz?fx:p)-P.y)<POL_DMIN)continue;
     if(p>=lo&&p<=hi&&!CARS.some(c=>c.rd===rd&&c.ax===ax&&c.d===d&&Math.abs(c.p-p)<60))cand.push([ax,rd,d,fx,p]);

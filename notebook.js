@@ -60,6 +60,7 @@ function draw(){
 
 // ---------- tela ----------
 var DICAS=[
+ {t:'Dicas gerais',l:['Quem conversa descobre muita coisa. O bar é um bom lugar para ouvir.','Gente que você ajuda lembra de você: alguns trabalhos só aparecem para quem tem a confiança certa.','Nem tudo precisa ser resolvido no mesmo dia. O tempo passa, mas as portas costumam continuar lá.','Cuide de Fome e Torpor antes de sair andando longe. Dormir e comer são mais baratos que se arrepender.','O aluguel vence: renove pelo notebook (Moradias ou AlugaFácil) antes de perder a casa.','De vez em quando, uma lembrança toca ao longe. Preste atenção.']},
  {t:'Controles',l:['Setas ou WASD: andar. Shift: correr (gasta fome). Funciona com Caps Lock ligado.','E, Espaço ou Enter: agir, falar, avançar texto.','I: abrir a mochila. Esc: menu (salvar, opções).','No celular, use os botões na tela.']},
  {t:'Controle (Xbox)',l:['Basta conectar e apertar um botão: o jogo avisa.','Analógico ou direcional: andar. LT ou RT: correr.','A: agir. B ou Start: menu e fechar. Y ou Back: mochila.','X: atacar com a arma equipada. LB e RB: itens dos quadrados da tela.','Nos menus, o direcional move o destaque amarelo, A confirma e B fecha.','Dirigindo com câmbio manual: RT sobe a marcha e LT desce.']},
  {t:'As barras',l:['Vida: se zerar, acabou.','Fome: coma antes de ela zerar.','Torpor: o álcool no seu corpo. Muito alto atrapalha tudo. Zero cobra um preço.','Honra: o que a cidade pensa de você.']},
@@ -70,9 +71,8 @@ var DICAS=[
  {t:'Polícia',l:['Nem tudo que parece de graça é de graça.','Ser visto fazendo besteira tem consequências.','Quem está sendo procurado não entra em lugar nenhum, só em casa.']},
  {t:'Áreas e carro',l:['A cidade é só o começo.','Para ir longe, é preciso carro ou ônibus.','O carro anda a combustível. Com o câmbio manual ligado nas Opções, F sobe a marcha e Shift desce.','Cada lugar novo vale uma visita.']},
  {t:'Jogos',l:['Alguns bares têm gente disposta a apostar dinheiro.','Nos jogos de mira, setas ou analógico giram a mira (↑ ou LT mira devagar). E ou A carrega a força, e de novo solta.','Segurar ↓ por 2 segundos é desistir, e desistir perde a aposta.','Beber demais faz a mão tremer.']},
- {t:'Opções',l:['Esc abre o menu: salvar, carregar e opções.','Som liga e desliga, e o Volume muda o nível de tudo. Há também tela cheia, tamanho da tela e câmbio manual do carro.','Visual retrô tem três jeitos de deixar a tela com cara de TV antiga, de efeito completo a só o CRT puro.','Quem quiser a imagem limpa, é só desligar.']},
- {t:'Salvar',l:['O jogo nunca salva sozinho.','Esc, depois Salvar agora, e escolha um espaço.','São 3 espaços. Salvar num espaço ocupado substitui o que estava lá.']},
- {t:'Dica geral',l:['Quem conversa descobre muita coisa.','O bar é um bom lugar para ouvir.','Nem tudo precisa ser resolvido no mesmo dia.','De vez em quando, uma lembrança toca ao longe. Preste atenção.']}
+ {t:'Opções',l:['Esc abre o menu: salvar, carregar e opções.','Som liga e desliga, e o Volume muda o nível de tudo. Há também tela cheia e câmbio manual do carro. A tela se ajusta sozinha ao tamanho da janela: nas ruas a visão alarga, e em interiores fica no quadro clássico.','Visual retrô tem três jeitos de deixar a tela com cara de TV antiga, de efeito completo a só o CRT puro.','Quem quiser a imagem limpa, é só desligar.']},
+ {t:'Salvar',l:['O jogo nunca salva sozinho.','Esc, depois Salvar agora, e escolha um espaço.','São 3 espaços. Salvar num espaço ocupado substitui o que estava lá.']}
 ];
 var el=null,aberta=false,vista='desk',sel=0,apps=[],appI=0,foco=0,tAbre=0;
 var css=document.createElement('style');

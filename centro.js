@@ -1322,7 +1322,7 @@ function padreAcao(j,k){
 }
 function igrejaSinistra(){
   const r=window.igSin-performance.now(),f=Math.floor(r/70)%2;
-  g.globalAlpha=f?.62:.45;R(f?'#0a0004':'#2a0408',0,0,240,176);g.globalAlpha=1;
+  g.globalAlpha=f?.62:.45;R(f?'#0a0004':'#2a0408',0,0,VW,VH);g.globalAlpha=1;
   // vitrais apagam e velas morrem
   for(const vx of [18,58,168,208]){R('#000',vx,6,14,24);if(f)R('#6a0c14',vx+6,4,2,26)}
   for(const cx of [97,141])R('#0a0004',cx-3,26,9,8);
@@ -1431,7 +1431,7 @@ const PEDPAL={skin:['#c9a07a','#a8764e','#e0b890','#7a5238'],hair:['#2a1e14','#6
 var PED=[],pedTimer=0,pedAlvo=2,pedAlvoT=3,polT=10,vistoT=0,procMot='';
 const pedPos=o=>o.livre?[o.x,o.y]:o.l[0]==='h'?[o.p,o.l[1]]:[o.l[1],o.p];
 const pedBeco=(x,y)=>sc==='city'&&[LAB,LAB2,[-244,140,36,98]].some(([a,b,w,h])=>x>a-8&&x<a+w+8&&y>b-8&&y<b+h+8);
-const pedVisivel=o=>{const [x,y]=pedPos(o);return x>cam-8&&x<cam+248&&y>camY-4&&y<camY+190};
+const pedVisivel=o=>{const [x,y]=pedPos(o);return x>cam-8&&x<cam+VW+8&&y>camY-4&&y<camY+190};
 function pedStep(dt){
   const rnd=(a,b)=>a+Math.random()*(b-a);
   pedAlvoT-=dt;
@@ -1445,7 +1445,7 @@ function pedStep(dt){
     if(!o.conv){o.p+=o.d*o.v*dt;o.t+=dt}
     const [a,b]=[o.l[2],o.l[3]];
     const [x,y]=pedPos(o);
-    const fora=(!o.fixo&&(o.l[0]==='h'?(x<cam-44||x>cam+284):(y<camY-44||y>camY+224)))||Math.abs(x-cam-120)>420||Math.abs(y-camY-88)>360;
+    const fora=(!o.fixo&&(o.l[0]==='h'?(x<cam-44||x>cam+VW+44):(y<camY-44||y>camY+224)))||Math.abs(x-cam-VW/2)>420+(VW-240)/2||Math.abs(y-camY-88)>360;
     if(o.p<a||o.p>b){
       o.p=Math.max(a,Math.min(b,o.p));
       if(o.l[4]){const hl=PEDL.find(q=>q[0]==='h'&&q[1]===o.p);if(hl){const px=o.l[1];o.l=hl;o.p=px;o.d=Math.random()<.5?1:-1}else o.dead=true}
@@ -1459,11 +1459,11 @@ function pedStep(dt){
   const vis=PED.filter(pedVisivel).length;
   if(vis+PED.filter(o=>o.novo).length<pedAlvo&&pedTimer<=0){
     pedTimer=rnd(.4,1.6);
-    const ls=PEDL.filter(l=>l[0]==='h'?(l[1]>camY-4&&l[1]<camY+186):(l[1]>cam-4&&l[1]<cam+244));
+    const ls=PEDL.filter(l=>l[0]==='h'?(l[1]>camY-4&&l[1]<camY+186):(l[1]>cam-4&&l[1]<cam+VW+4));
     const l=ls[Math.floor(Math.random()*ls.length)];
     if(l){
       const d=Math.random()<.5?1:-1;let p;
-      if(l[0]==='h')p=d>0?cam-16:cam+256;else if(l[4])p=d>0?l[2]:l[3];else p=d>0?camY-16:camY+192;
+      if(l[0]==='h')p=d>0?cam-16:cam+VW+16;else if(l[4])p=d>0?l[2]:l[3];else p=d>0?camY-16:camY+192;
       if(p>=l[2]&&p<=l[3]){
         const [x,y]=l[0]==='h'?[p,l[1]]:[l[1],p];
         if(!pedBeco(x,y)&&!PED.some(o=>o.l===l&&Math.abs(o.p-p)<26)&&(!l[4]||(Math.random()<.35&&Math.hypot(x-P.x,y-P.y)>70&&!PED.some(q=>q.l===l)))){
@@ -1646,7 +1646,7 @@ var PEDL_C=PEDL,HR_C=HR,VR_C=VR;
 const carFx=(o,rd,d)=>o==='h'?(d>0?rd.y[0]:rd.y[1]):(d>0?rd.x[0]:rd.x[1]);
 const carLim=o=>o.ax==='h'?[o.rd.a,o.rd.b]:[o.rd.y0,o.rd.y1];
 const carPos=o=>o.ax==='h'?[o.p,o.f]:[o.f,o.p];
-const carVis=o=>{const [x,y]=carPos(o);return x>cam-32&&x<cam+272&&y>camY-30&&y<camY+206};
+const carVis=o=>{const [x,y]=carPos(o);return x>cam-32&&x<cam+VW+32&&y>camY-30&&y<camY+206};
 const carBoxN=o=>o.ax==='h'?[14,6.5]:[6.5,14];
 function carVira(o,p0){
   const hz=o.ax==='h',rd=o.rd;
@@ -1716,7 +1716,7 @@ function carStep(dt){
     const [lo,hi]=carLim(o);
     if(o.p<lo||o.p>hi){o.p=Math.max(lo,Math.min(hi,o.p));if(carVis(o)||o.fixo)o.d*=-1;else o.dead=true}
     const [nx,ny]=carPos(o);
-    if(Math.abs(nx-cam-120)>420||Math.abs(ny-camY-88)>360)o.dead=true;
+    if(Math.abs(nx-cam-VW/2)>420+(VW-240)/2||Math.abs(ny-camY-88)>360)o.dead=true;
     else if(!o.novo&&!carVis(o)&&!o.fixo)o.dead=true;
     if(o.novo&&carVis(o))o.novo=false;
     if(!ui&&!dirigindo&&!P.dead&&(sc==='city'||sc==='resid'||sc==='rural'||sc==='favela')&&carHitCd<=0&&o.v>6&&!o.pol){
@@ -1735,8 +1735,8 @@ function carStep(dt){
     const cand=[];
     for(const ax of ['h','v'])for(const rd of ax==='h'?HR:VR)for(const d of [1,-1]){
       const hz=ax==='h',fx=carFx(ax,rd,d);
-      if(!(hz?(fx>camY-6&&fx<camY+182):(fx>cam-6&&fx<cam+246)))continue;
-      const p=hz?(d>0?cam-34:cam+274):(d>0?camY-34:camY+210);
+      if(!(hz?(fx>camY-6&&fx<camY+182):(fx>cam-6&&fx<cam+VW+6)))continue;
+      const p=hz?(d>0?cam-34:cam+VW+34):(d>0?camY-34:camY+210);
       const lo=hz?rd.a:rd.y0,hi=hz?rd.b:rd.y1;
       if(p>=lo&&p<=hi&&!CARS.some(c=>c.rd===rd&&c.ax===ax&&c.d===d&&Math.abs(c.p-p)<60))cand.push([ax,rd,d,fx,p]);
     }
@@ -1753,8 +1753,8 @@ function carStep(dt){
     const cand=[];
     for(const ax of ['h','v'])for(const rd of ax==='h'?HR:VR)for(const d of [1,-1]){
       const hz=ax==='h',fx=carFx(ax,rd,d);
-      if(!(hz?(fx>camY-6&&fx<camY+182):(fx>cam-6&&fx<cam+246)))continue;
-      const p=hz?(d>0?cam-34:cam+274):(d>0?camY-34:camY+210);
+      if(!(hz?(fx>camY-6&&fx<camY+182):(fx>cam-6&&fx<cam+VW+6)))continue;
+      const p=hz?(d>0?cam-34:cam+VW+34):(d>0?camY-34:camY+210);
       const lo=hz?rd.a:rd.y0,hi=hz?rd.b:rd.y1;
       if(p>=lo&&p<=hi&&!CARS.some(c=>c.rd===rd&&c.ax===ax&&c.d===d&&Math.abs(c.p-p)<60))cand.push([ax,rd,d,fx,p]);
     }
@@ -2810,10 +2810,10 @@ function peaoSprite(o){
 }
 // luzes do canteiro à noite (lâmpada da porta, janela do vigia e sinalizadores), por cima da escuridão
 // brilho das lanternas, do saguão e do letreiro da Torre Ônix à noite (por cima da escuridão)
-{const dclLuxo=drawCarLights;drawCarLights=function(dl){dclLuxo.apply(this,arguments);if(sc!=='city'||dl>=.6||cam>724||cam+244<584)return;
+{const dclLuxo=drawCarLights;drawCarLights=function(dl){dclLuxo.apply(this,arguments);if(sc!=='city'||dl>=.6||cam>724||cam+VW+4<584)return;
   const n=1-dl;luzJ(631,42,16,.55*n,1,'255,226,150');luzJ(675,42,16,.55*n,1,'255,226,150');luzJ(652,50,24,.35*n,.8,'255,226,160');luzJ(652,10,30,.28*n,.45,'255,220,130');luzJ(611,45,20,.22*n,.7,'255,220,150')}}
 {const dclObra=drawCarLights;drawCarLights=function(dl){dclObra.apply(this,arguments);if(sc!=='city'||dl>=.6)return;
-  const n=1-dl,gl=(x,y,r,c,a)=>{if(x<cam-r||x>cam+240+r||y<camY-r||y>camY+176+r)return;const q=g.createRadialGradient(x,y,1,x,y,r);q.addColorStop(0,'rgba('+c+','+(a*n).toFixed(2)+')');q.addColorStop(1,'rgba('+c+',0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
+  const n=1-dl,gl=(x,y,r,c,a)=>{if(x<cam-r||x>cam+VW+r||y<camY-r||y>camY+176+r)return;const q=g.createRadialGradient(x,y,1,x,y,r);q.addColorStop(0,'rgba('+c+','+(a*n).toFixed(2)+')');q.addColorStop(1,'rgba('+c+',0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
   if(obraPronta){ // prédios prontos: vitrine da padaria, portarias, letreiros e luz da antena
     gl(445,412,30,'255,214,130',.5);gl(497,404,12,'255,226,150',.45);gl(570,412,34,'200,228,255',.45);
     gl(465,357,22,'255,220,120',.35);gl(586,354,24,'120,190,255',.35);
@@ -3012,7 +3012,7 @@ function stepViagem(dt){
 function drawViagem(){
   const v=viagem;if(!v)return;
   const a=Math.max(0,Math.min(1,v.t<1.1?v.t/1.1:1-(v.t-1.1)/1.2));
-  g.fillStyle='rgba(0,0,0,'+a.toFixed(2)+')';g.fillRect(-4,-4,250,190);
+  g.fillStyle='rgba(0,0,0,'+a.toFixed(2)+')';g.fillRect(-4,-4,VW+10,VH+14);
   if(a>.55){g.fillStyle='#e8e0d0';g.font='9px Pixelify Sans,monospace';g.textAlign='center';g.fillText('Viajando: '+BUSD[v.i].n+'...',120,90);g.textAlign='left'}
 }
 // pátio do ponto (x -620..-470, y 146..206): ônibus parado e abrigo
@@ -3361,7 +3361,7 @@ function drawLuxo(){
   // ---- cintilar dourado e luz geral ----
   for(let i=0;i<8;i++){const k=(Math.floor(t*2)+i*3)%8;if(k<2)R('#fff2c0',30+mod(i*47,180),50+mod(i*31,90),1,1)}
   if(dl<.55){luzJ(120,100,100,.16*(1-dl),.7,'255,226,150');luzJ(120,60,36,.18*(1-dl),.8,'255,236,190')}
-  if(noite){const fl=.94+.06*Math.sin(t*9)*Math.sin(t*3.1);ga(.52*fl);R('#02030a',0,0,240,176);ga(1);luzJ(120,52,46,.22,.9,'127,224,192')}
+  if(noite){const fl=.94+.06*Math.sin(t*9)*Math.sin(t*3.1);ga(.52*fl);R('#02030a',0,0,VW,VH);ga(1);luzJ(120,52,46,.22,.9,'127,224,192')}
 }
 // ---------- Boate ECLIPSE (nos becos; abre 20h–05h) ----------
 const CLUBE=[{n:'Long neck',p:1500,l:32,v:1},{n:'Caipirinha',p:2000,l:42,v:2},{n:'Vodka com energético',p:2800,l:60,v:3},{n:'Dose de conhaque',p:3200,l:70,v:4}];
@@ -4472,7 +4472,7 @@ function drawBar(){
   for(const n of BARNPC){R('#14110e',n.x-6,n.y-1,12,5);R('#7a2a2a',n.x-5,n.y,10,3);R('#a04040',n.x-5,n.y,10,1);R('#2a2d33',n.x-1,n.y+3,2,5);R('#2a2d33',n.x-3,n.y+7,6,1)}
   for(const n of BARNPC){person(n.x,n.y,Object.assign({k:n.x+','+n.y},n.c),0,true)}
   g.globalAlpha=.1;R('#ffd890',30,70,70,40);R('#ffd890',140,70,70,40);g.globalAlpha=1;
-  if(barNight){g.globalAlpha=.07;R('#d8d0c0',0,0,240,176);g.globalAlpha=1}
+  if(barNight){g.globalAlpha=.07;R('#d8d0c0',0,0,VW,VH);g.globalAlpha=1}
 }
 
 
@@ -4816,7 +4816,7 @@ EXTH.mnd=function(j){
     R('#00000040',114,59,12,2);
     person(120,60,{h:'#14110e',s:'#b8946a',b:'#3a1a2a',l:'#14141a'},Math.floor(T*1.2)%9===0?1:0,false);
     R('#e8c040',119,52,1,1);R('#14110e',113,45,14,2);
-    g.globalAlpha=.4;R('#000008',0,0,240,176);g.globalAlpha=1;
+    g.globalAlpha=.4;R('#000008',0,0,VW,VH);g.globalAlpha=1;
     // saída
     R('#0a0a0e',108,160,24,12);R('#2a1e14',110,162,20,10);R('#c9a050',126,166,2,2);
   };

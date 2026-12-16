@@ -115,7 +115,7 @@ function tPenumbra(base){
   var px=P.x,py=P.y-8,fl=1+.05*Math.sin(t*9)*Math.sin(t*3.3),b=Math.min(.94,base*fl);
   var gr=g.createRadialGradient(px,py,12,px,py,112);
   gr.addColorStop(0,'rgba(8,2,4,0)');gr.addColorStop(.55,'rgba(8,2,4,'+(b*.5).toFixed(3)+')');gr.addColorStop(1,'rgba(8,2,4,'+b.toFixed(3)+')');
-  g.fillStyle=gr;g.fillRect(-4,-4,250,190);
+  g.fillStyle=gr;g.fillRect(-4,-4,VW+10,VH+14);
 }
 function pLado(side,y,estado,cor){ // porta na lateral: 'aberta' ou 'trancada' (grade de ossos e cadeado vermelho)
   var bx=side<0?0:226;

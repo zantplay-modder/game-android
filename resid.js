@@ -2011,7 +2011,7 @@ function enchePonto(x,y){
     // luar em feixes e poeira flutuando
     g.globalAlpha=.08;R('#aab8e0',30,30,18,100);R('#aab8e0',202,30,18,100);g.globalAlpha=1;
     for(var d2=0;d2<14;d2++)R('#aab0c0',(d2*37+T*5)%230+5,(d2*23+T*3)%110+50,1,1);
-    g.globalAlpha=.22;R('#000008',0,0,240,176);g.globalAlpha=1; // penumbra geral
+    g.globalAlpha=.22;R('#000008',0,0,VW,VH);g.globalAlpha=1; // penumbra geral
   };
 })();
 

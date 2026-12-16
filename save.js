@@ -183,7 +183,7 @@ function desenha(){
     var T=window.alcTouch,m=T?T.modo():'auto',nome={auto:'Automático',on:'Ligado',off:'Desligado'}[m];
     h='<h1 style="font-size:calc(var(--cw)/22)">Opções</h1><div class="sub">Modo celular: botões na tela e zoom no personagem. Em Automático, liga só em telas de toque. Câmbio manual: F sobe a marcha, Shift desce.</div>'
       +(T?btn('celular','Modo celular: '+nome):'<div class="sub">Modo celular indisponível.</div>')
-      +(window.alcEscala?btn('escala','Tamanho da tela: '+(alcEscala.ligado()?'Preencher (pixel perfeito)':'Clássico')):'')
+      +(window.alcEscala&&!window.alcTelaLarga?btn('escala','Tamanho da tela: '+(alcEscala.ligado()?'Preencher (pixel perfeito)':'Clássico')):'')
       +(window.alcRetro?btn('retro','Visual retrô: '+(alcRetro.modoNome?alcRetro.modoNome():(alcRetro.ligado()?'TV antiga':'Desligado'))):'')
       +(window.alcEscala&&document.documentElement.requestFullscreen?btn('telacheia','Tela cheia: '+(alcEscala.cheia()?'Ligada':'Desligada')):'')
       +(window.cambioManual?btn('cambio','Câmbio manual: '+(cambioManual()?'Ligado':'Desligado')):'')
@@ -324,8 +324,9 @@ setTimeout(function(){avCx.classList.add('v');var b=document.getElementById('avo
 function avOk(){
   if(!avOn)return;avOn=false;
   avCx.classList.remove('v');avCx.classList.add('f');
-  try{if(!mus){mus=new Audio('musica-menu.mp3');mus.loop=true;mus.preload='auto'}mus.volume=0;var pp=mus.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){} // o clique no OK libera o som do navegador (mudo, só para destravar)
-  setTimeout(function(){av.classList.add('sai');musica(true)},1100); // fica um instante no preto; a música entra junto com o menu
+  // a música do menu entra já no clique do OK (também libera o som do navegador), mas só se o menu inicial ainda estiver aberto: quem já iniciou o save não pode ganhar a música depois
+  if(aberto&&modo==='inicio')musica(true);
+  setTimeout(function(){av.classList.add('sai')},1100); // fica um instante no preto; a música entra junto com o menu
   setTimeout(function(){av.hidden=true},2600);
 }
 document.getElementById('avok').addEventListener('click',avOk);

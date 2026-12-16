@@ -38,7 +38,7 @@ function anuncios(){
   return [
     {id:'ini',nome:'Casa do Centro',lugar:'Rua 1 · Centro',valor:15000,
      txt:'Quarto único com cama, mesa, geladeira e uma janela que não quer ser olhada. Perto de tudo, longe de qualquer conforto.',tags:['Quarto único','Sem depósito','Centro'],
-     estado:ini?'mora':'livre',alugar:function(){return A.pagar()}},
+     estado:ini?(A.renovavel('ini')?'renovar':'mora'):'livre',alugar:function(){return A.pagar()}},
     {id:'casal',nome:'Casa da Padaria',lugar:'Área residencial · ao lado da padaria',valor:23000,
      txt:'Quarto e sala com sofá, cama melhor, mesa para o notebook e armário-depósito que guarda suas coisas mesmo se o aluguel atrasar. Vem com uma garrafa de vodca barata na mesa de centro.',tags:['Depósito','Sofá','Vodca inclusa'],
      estado:est('casal'),alugar:function(){return A.alugar('casal')}},
@@ -59,7 +59,7 @@ function anuncios(){
      estado:window.casaRocaSite&&casaRocaSite.comprada()?'mora':'livre',alugar:function(){var ok=casaRocaSite.comprar();if(ok)delete fotos.roca;return ok}}
   ];
 }
-function est(id){var u=alcAluguel.unidade(id);return !u?'livre':u.despejado?'atrasada':'mora'}
+function est(id){var u=alcAluguel.unidade(id);return !u?'livre':u.despejado?'atrasada':alcAluguel.renovavel(id)?'renovar':'mora'}
 
 // ---------- páginas ----------
 function chrome(url,tit){
@@ -78,13 +78,13 @@ function alq(){
   h+='<div class="af-ttl">'+L.length+' imóveis disponíveis</div><div class="af-lista">';
   L.forEach(function(a){
     var tem=money>=a.valor,foto=tira(a.id),vd=a.venda;
-    h+='<div class="af-card"><div class="af-foto">'+(foto?'<img alt="Fachada: '+esc(a.nome)+'" src="'+foto+'">':'')+(vd?'<b class="af-vd">COMPRA</b>':'')+(a.estado==='mora'?'<em>'+(vd?'Você é o dono':'Você mora aqui')+'</em>':'')+'</div>'
+    h+='<div class="af-card"><div class="af-foto">'+(foto?'<img alt="Fachada: '+esc(a.nome)+'" src="'+foto+'">':'')+(vd?'<b class="af-vd">COMPRA</b>':'')+((a.estado==='mora'||a.estado==='renovar')?'<em>'+(vd?'Você é o dono':'Você mora aqui')+'</em>':'')+'</div>'
      +'<div class="af-info"><h3>'+esc(a.nome)+'</h3><div class="af-lug">'+esc(a.lugar)+'</div><p>'+esc(a.txt)+'</p>'
      +'<div class="af-tags">'+a.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>'
      +'<div class="af-pre"><div><b>'+fm2(a.valor)+'</b><small>'+(vd?' taxa única, sem aluguel':' a cada 2 semanas, pago adiantado')+'</small></div>';
     if(a.estado==='mora')h+='<button class="af-btn" disabled>'+(vd?'Imóvel comprado':'Alugada por você')+'</button>';
     else{
-      var rot=vd?'Comprar a casa':a.estado==='atrasada'?'Pagar atraso e reativar':'Alugar agora';
+      var rot=vd?'Comprar a casa':a.estado==='atrasada'?'Pagar atraso e reativar':a.estado==='renovar'?'Renovar aluguel':'Alugar agora';
       if(conf===a.id&&vd)h+='<div class="af-aviso"><b>Atenção: você está COMPRANDO a casa de fato.</b> Não é aluguel: é pagamento único de '+fm2(a.valor)+' e o imóvel passa a ser seu. A casa está abandonada e <b>precisa de reforma</b> (limpeza, janela e móveis), e esses gastos são todos por sua conta.</div>';
       if(conf===a.id)h+='<button class="af-btn go" data-ap="alugar" data-id="'+a.id+'"'+(tem?'':' disabled')+'>Confirmar: pagar '+fm2(a.valor)+'</button><button class="af-btn ghost" data-ap="cancela">Cancelar</button>';
       else h+='<button class="af-btn" data-ap="alugar" data-id="'+a.id+'"'+(tem?'':' disabled')+'>'+rot+'</button>';
@@ -107,7 +107,7 @@ var VAGAS=[
  {id:'mus',cargo:'Músico ao vivo',emp:'Restaurante Sete Reis',lugar:'Área residencial',qual:true,ini:'SR',cor:'#7a4ab8',
   pag:function(){return fm2(pf(function(){return musicaPaga()},0))+' por show + gorjetas'},txt:'Apresentação noturna para o público da casa.'},
  {id:'lav',ativa:function(){return !!(window.lavDisponivel&&lavDisponivel())},cargo:'Operador de trator (lavoura)',emp:'Fazenda do Celeiro',lugar:'Área rural',qual:true,ini:'HL',cor:'#4a8a3a',
-  pag:function(){return fm2(20000)+' por serviço · 1 por semana'},txt:'Plantar e regar uma lavoura grande com o trator, contra o relógio. O Hélio fica no portão da fazenda quando há serviço.'},
+  pag:function(){return fm2(window.LAV?LAV.paga:12000)+' por serviço · 1 por semana'},txt:'Plantar e regar a lavoura com o trator, contra o relógio. O Hélio fica no portão da fazenda quando há serviço.'},
  {id:'emp',cargo:'Operador de empilhadeira',emp:'Armazém da Roça',lugar:'Área rural',qual:true,ini:'AR',cor:'#c0a020',
   pag:function(){return fm2(pf(function(){return empPaga()},0))+' por turno'},txt:'Movimentação de paletes no recebimento do armazém.'},
  {id:'lava',cargo:'Lavador de carros',emp:'Estacionamento da TEM TUDO',lugar:'Área residencial',qual:false,ini:'LR',cor:'#2a8ab8',
@@ -310,9 +310,9 @@ function click(d){
     if(conf!==a.id){conf=a.id;msg='';return true}
     conf=null;
     var nova=a.estado==='livre'&&a.id!=='ini'&&!a.venda;
-    var ok=a.estado==='atrasada'?alcAluguel.pagarId(a.id):a.alugar();
+    var ok=(a.estado==='atrasada'||a.estado==='renovar')?alcAluguel.pagarId(a.id):a.alugar();
     if(ok){
-      msg=a.venda?'Compra concluída: <b>'+esc(a.nome)+'</b> agora é sua. Lembre: a casa está vazia e precisa de reforma antes de morar.':'Contrato assinado: <b>'+esc(a.nome)+'</b>. A porta já abre para você.';
+      msg=a.estado==='renovar'?'Aluguel renovado: <b>'+esc(a.nome)+'</b>.':a.estado==='atrasada'?'Aluguel pago: <b>'+esc(a.nome)+'</b> reativada. A porta já abre para você.':a.venda?'Compra concluída: <b>'+esc(a.nome)+'</b> agora é sua. Lembre: a casa está vazia e precisa de reforma antes de morar.':'Contrato assinado: <b>'+esc(a.nome)+'</b>. A porta já abre para você.';
       if(nova)lembrar('alq_'+a.id,'AlugaFácil','Aluguei '+a.nome+' pelo site alugafacil.com, por '+fm2(a.valor)+' a cada 2 semanas ('+a.lugar+').');
     }else msg='Não foi possível fechar o contrato. Confira o seu saldo.';
     return true;

@@ -75,7 +75,7 @@ TP.jacare={n:'Jacaré',hp:8,vel:30,dano:9,r:10,semNasc:true,aggro:58,ia:iaJacare
 function piso(x0,y0,w,h,sd){
   var i;R('#4a504a',x0,y0,w,h);
   for(i=x0;i<x0+w;i+=20)R('#3a403b',i,y0,1,h);for(i=y0;i<y0+h;i+=20)R('#3a403b',x0,i,w,1);
-  var xa=Math.max(x0,Math.floor(cam/10)*10-10),xb=Math.min(x0+w,cam+250);
+  var xa=Math.max(x0,Math.floor(cam/10)*10-10),xb=Math.min(x0+w,cam+VW+10);
   for(var gx=xa;gx<xb;gx+=10)for(var gy=y0;gy<y0+h;gy+=10){var q=hs(gx,gy+sd);if(q<.14)R('#555c55',gx+2,gy+2,6,5);else if(q>.92)R('#3d3a2a',gx+1,gy+3,8,3);else if(q>.86)R('#425044',gx+2,gy+2,3,3)}
 }
 function baus(x,y,aberto){

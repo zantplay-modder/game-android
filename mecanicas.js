@@ -131,11 +131,11 @@ function drawEst(){
   if(bus){desenhaOnibus(cx,cy,dr)}
   else{R('#00000040',cx-12,cy+7,24,3);drawCarro(cx,cy,dr>0?0:Math.PI,'h',1)}
   if(dk>.3){g.globalAlpha=.3*dk;R('#ffe9a0',cx+(dr>0?hw:-(hw+40)),cy-4,40,8);g.globalAlpha=.18*dk;R('#ffe9a0',cx+(dr>0?hw:-(hw+60)),cy-8,60,16);g.globalAlpha=1}
-  if(dk>0){g.globalAlpha=.55*dk;R('#0a0c1a',0,0,240,176);g.globalAlpha=1}
+  if(dk>0){g.globalAlpha=.55*dk;R('#0a0c1a',0,0,VW,VH);g.globalAlpha=1}
   // faixas pretas de cinema e fade
   R('#000',0,0,240,10);R('#000',0,166,240,10);
   const f=Math.min(1,tt/EST.fade,((est.dur||EST.dur)-tt)/EST.fade);
-  if(f<1){g.globalAlpha=1-Math.max(0,f);R('#000',0,0,240,176);g.globalAlpha=1}
+  if(f<1){g.globalAlpha=1-Math.max(0,f);R('#000',0,0,VW,VH);g.globalAlpha=1}
 }
 // placas da estrada: fim da Rua 1 no centro e ponta esquerda da rua principal na área residencial
 function drawSinalEstrada(){
@@ -290,13 +290,13 @@ function drawCela(){
   R('#14161c',0,132,240,5);R('#14161c',0,170,240,6);
   for(let x=4;x<240;x+=14){R('#8a8e96',x,132,3,44);R('#aab0b8',x,132,1,44)}
   // vinheta
-  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,240,176);
+  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,VW,VH);
   // texto
   g.font='10px Pixelify Sans,monospace';g.fillStyle='#e8e0d0';g.fillText('Dia '+Math.min(c.d,Math.floor(prog)+1)+' / '+c.d,8,12);
   g.fillStyle='#a8323e';g.fillRect(8,16,Math.round(60*P.V/100),3);g.fillStyle='#e8e0d0';
   // fades
   const a=c.t<CELA.fade?1-c.t/CELA.fade:c.t>CELA.fade+c.d*CELA.dia?Math.min(1,(c.t-CELA.fade-c.d*CELA.dia)/CELA.fim):0;
-  if(a>0){g.fillStyle='rgba(0,0,0,'+a.toFixed(2)+')';g.fillRect(0,0,240,176)}
+  if(a>0){g.fillStyle='rgba(0,0,0,'+a.toFixed(2)+')';g.fillRect(0,0,VW,VH)}
 }
 // ---------- avisos: dirigir bêbado e sair sem pagar ----------
 function avisoBebado(fn){avisoFn=fn;bagMode='aviso';bagOpen=true;$('bag').hidden=false;$('mm').hidden=true;ui=true;renderAviso()}
@@ -326,7 +326,7 @@ function caloteDev(){
 }
 function policiaPerto(){
   const amp=1; // honra baixa não aumenta mais o alcance da visão da polícia (antes: 1.35)
-  const perto=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<r*amp&&x>cam-8&&x<cam+248&&y>camY-4&&y<camY+190;
+  const perto=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<r*amp&&x>cam-8&&x<cam+VW+8&&y>camY-4&&y<camY+190;
   for(const o of PED)if(o.pol&&!o.busca&&!o.conv&&!o.caido){const [x,y]=pedPos(o);if(perto(x,y,85))return true}
   for(const o of CARS)if(o.pol){const [x,y]=carPos(o);if(perto(x,y,95))return true}
   return false;
@@ -954,7 +954,7 @@ window.darTerco=function(lem){
 window.drawTercoCut=function(){
   var t=cut.t,i,e=function(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
   g.setTransform(1,0,0,1,0,0);
-  R('#100c16',0,0,240,176);
+  R('#100c16',0,0,VW,VH);
   g.globalAlpha=.10;for(i=0;i<5;i++)R('#ffd28a',40+i*12,20+i*10,160-i*24,136-i*20);g.globalAlpha=1;
   // mão do padre (manga preta, igual à batina) entra pela direita
   var ph=e(t/.9),pr=e((t-2.2)/.7),px=240-100*ph+60*pr,py=46;
@@ -976,13 +976,13 @@ window.drawTercoCut=function(){
   if(t>2.3&&t<3.4){g.globalAlpha=.8*(1-(t-2.3)/1.1);var br=Math.floor(t*10)%2;R('#fff2c0',jx+8,jy-14,2,6);R('#fff2c0',jx+3,jy-10+br,2,2);R('#fff2c0',jx+18,jy-11-br,2,2);g.globalAlpha=1}
   // legenda
   if(t>2.6){R('#0b0b14',30,146,180,18);R('#e8e0d0',31,147,178,16);R('#0b0b14',32,148,176,14);g.fillStyle='#e8e0d0';g.font='8px Pixelify Sans,monospace';g.textAlign='center';g.fillText('Você recebeu: Terço branco',120,159);g.textAlign='left'}
-  var f0=cut.dur-.7;if(t>f0){g.fillStyle='rgba(0,0,0,'+Math.min(1,(t-f0)/.7).toFixed(2)+')';g.fillRect(0,0,240,176)}
+  var f0=cut.dur-.7;if(t>f0){g.fillStyle='rgba(0,0,0,'+Math.min(1,(t-f0)/.7).toFixed(2)+')';g.fillRect(0,0,VW,VH)}
 };
 window.drawMissaCut=function(){
   // A cena usa o desenho real do interior da igreja (centro ou roça): o que se vê aqui é exatamente o que existe lá dentro.
   var tt=cut.t,R_=cut.ig==='R',e=function(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},z=e((tt-1.2)/4.8),s=1+.7*z,i,y;
   VX0=-4;VX1=244;VY0=-4;VY1=180;
-  g.setTransform(1,0,0,1,0,0);R('#0d0b10',0,0,240,176);
+  g.setTransform(1,0,0,1,0,0);R('#0d0b10',0,0,VW,VH);
   g.setTransform(s,0,0,s,120*(1-s),-22*z);
   if(R_)drawIgrejaRInt();else drawIgrejaInt();
   var b=76,mis=!R_; // centro: o interior já desenha estola e fiéis durante a missa
@@ -1001,9 +1001,9 @@ window.drawMissaCut=function(){
   // o padre fala: pequenos sinais acima da cabeça
   if(tt>1.5){var q=Math.floor(tt*3)%3;g.globalAlpha=.8;for(i=0;i<=q;i++)R('#fff2c0',126+i*3,b-24-i,2,2);g.globalAlpha=1}
   g.setTransform(1,0,0,1,0,0);
-  if(tt<1.2){g.fillStyle='rgba(0,0,0,'+(1-tt/1.2).toFixed(2)+')';g.fillRect(0,0,240,176)}
-  var f0=cut.dur-1.2;if(tt>f0){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-f0)/1.2).toFixed(2)+')';g.fillRect(0,0,240,176)}
-  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,240,176);
+  if(tt<1.2){g.fillStyle='rgba(0,0,0,'+(1-tt/1.2).toFixed(2)+')';g.fillRect(0,0,VW,VH)}
+  var f0=cut.dur-1.2;if(tt>f0){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-f0)/1.2).toFixed(2)+')';g.fillRect(0,0,VW,VH)}
+  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,VW,VH);
 };
 })();
 

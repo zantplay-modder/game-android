@@ -4,7 +4,7 @@
 'use strict';
 var forca=/[?&]touch\b/.test(location.search);
 var toque=forca||('ontouchstart' in window)||(navigator.maxTouchPoints>0)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-var CH_OPC='alcsim_opcoes',modo='off'; // o jogo abre com o modo celular Desligado (Esc > Opções liga: Automático liga só em tela de toque); dá para mudar nas opções, mas não fica salvo para a próxima abertura
+var CH_OPC='alcsim_opcoes',modo='auto'; // VERSÃO ANDROID: abre com o modo celular em Automático (controles de toque só em tela de toque); o original abre Desligado (Esc > Opções liga: Automático liga só em tela de toque); dá para mudar nas opções, mas não fica salvo para a próxima abertura
 var ligado=function(){return forca||modo==='on'||(modo==='auto'&&toque)};
 var css=document.createElement('style');
 css.textContent=''

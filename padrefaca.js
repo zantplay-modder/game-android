@@ -1,10 +1,15 @@
-// Terceiro caminho para o terço branco: ameaçar o padre com a faca militar.
+// Terceiro caminho para o terço branco: ameaçar o padre com a faca militar ou o facão de caça.
 // Estados (todos em NT, para entrar no save): padAm=1 (ameaçou e foi embora: precisa se confessar), padFecha (a igreja só abre a partir desse dia),
 // padLuta/padHp/padSg (luta de 15 facadas), padMorto (o padre não existe mais), tercoPego.
 (function(){
   var PADHP=15; // facadas até o padre morrer
   var modo=null; // 'esc' = ir embora ou matar | 'lemb' = padre lembra da ameaça
-  var temFaca=function(){return !!(window.combateTem&&combateTem('facamil'))};
+  // a faca militar ou o facão de caça servem para ameaçar e para matar o padre (o facão de açougueiro e as demais armas não: o golpe é de ameaça, não de força)
+  var temFaca=function(){return !!(window.combateTem&&(combateTem('facamil')||combateTem('facaca')))};
+  var armaPadre=function(){ // a que já está na mão, senão a faca militar, senão o facão de caça
+    var a=window.combateArma&&combateArma();if(a==='facamil'||a==='facaca')return a;
+    return window.combateTem&&combateTem('facamil')?'facamil':'facaca';
+  };
   var rp0=renderPadre;
   renderPadre=function(){
     if((typeof PADRU!=='undefined'&&PADRU)||sc!=='igreja'||(!modo&&NT.padAm!==1))return rp0.apply(this,arguments);
@@ -58,8 +63,8 @@
     }
     if(j==='pdamea'){
       toggleBag();
-      if(window.combateArma&&combateArma()!=='facamil'&&window.combateDarArma)combateDarArma('facamil'); // a faca vai para a mão (F); a arma que estava lá volta para a mochila
-      return talk([['Você','(puxa a faca militar) O terço branco. Agora.'],['Padre','Guarde isso, meu filho. O caminho de Deus não se conquista através da violência.'],['Padre','Vá embora. Confesse-se mais tarde e o perdão virá.'],['Padre','Mas eu também não tenho medo da morte.']],function(){abre('esc')});
+      var ap=armaPadre();if(window.combateArma&&combateArma()!==ap&&window.combateDarArma)combateDarArma(ap); // a faca vai para a mão (F); a arma que estava lá volta para a mochila
+      return talk([['Você','(puxa '+(ap==='facaca'?'o facão de caça':'a faca militar')+') O terço branco. Agora.'],['Padre','Guarde isso, meu filho. O caminho de Deus não se conquista através da violência.'],['Padre','Vá embora. Confesse-se mais tarde e o perdão virá.'],['Padre','Mas eu também não tenho medo da morte.']],function(){abre('esc')});
     }
     if(j==='pdamIr'){
       toggleBag();modo=null;

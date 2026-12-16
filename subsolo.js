@@ -111,7 +111,7 @@ function escuro(base){
   var b=apagaT>0?1:Math.min(.96,base*fl);
   var gr=g.createRadialGradient(px,py,10,px,py,r);
   gr.addColorStop(0,'rgba(2,4,10,0)');gr.addColorStop(.6,'rgba(2,4,10,'+(b*.55).toFixed(3)+')');gr.addColorStop(1,'rgba(2,4,10,'+b.toFixed(3)+')');
-  g.fillStyle=gr;g.fillRect(-4,-4,250,190);
+  g.fillStyle=gr;g.fillRect(-4,-4,VW+10,VH+14);
 }
 function olho(x,y,k){ // um olho de parede, só visível com a lente; a pupila acompanha o jogador
   var dx=Math.max(-2,Math.min(2,Math.round((P.x-x)/38))),dy=Math.max(-1,Math.min(1,Math.round((P.y-y)/50)));
@@ -144,6 +144,12 @@ function relogio(cx,cy,h,m,viva,estado){
   pkLine('#14110a',cx,cy,Math.round(cx+Math.cos(a.h)*3.4),Math.round(cy+Math.sin(a.h)*3.4));
   pkLine('#a8323e',cx,cy,Math.round(cx+Math.cos(a.m)*5),Math.round(cy+Math.sin(a.m)*5));
   R('#14110a',cx,cy,1,1);
+}
+function relogioQuebrado(cx,cy){ // enfeite: sem ponteiros, vidro rachado e ferrugem (não faz parte do puzzle; o "?" é o quinto)
+  R('#0a0b0e',cx-10,cy-10,20,20);R('#2e2618',cx-9,cy-9,18,18);pkDisc('#14171c',cx,cy,8,8);pkDisc('#6e6a5e',cx,cy,7,7);pkDisc('#827d6c',cx,cy,6,6);
+  R('#14110a',cx-3,cy-5,1,3);R('#14110a',cx-2,cy-3,2,1);R('#14110a',cx,cy-2,1,3);R('#14110a',cx+1,cy+1,2,1);R('#14110a',cx+3,cy+2,1,3);R('#14110a',cx-1,cy+1,1,4);
+  R('#3a2a18',cx-6,cy+2,3,2);R('#3a2a18',cx+3,cy-5,2,2);R('#14171c',cx+3,cy-2,3,3);
+  R('#14110a',cx-1,cy-1,2,2);
 }
 function ampulheta(x,y,areia,c){
   R('#5a4a2a',x-3,y-6,7,1);R('#5a4a2a',x-3,y+5,7,1);
@@ -198,17 +204,19 @@ OBS.sub0=[
 
 // ---------- B. Câmara dos Relógios (hub) ----------
 var RELOGIOS=[[1,0],[3,0],[5,0],[7,0],[9,0]];
+var CXREL=[26,56,86,154,184],CXQUEBR=214; // fora da faixa de cima da tela (onde ficam as barras); o portão ocupa o meio
 function drawSub1(){
   var d=D();
   parede(52);piso(52);lados();
   // faixa dos cinco relógios e o portão do Olho embaixo do relógio do meio
-  R('#0a0b0e',10,2,220,24);R('#14171c',12,4,216,20);
+  R('#0a0b0e',6,26,228,24);R('#14171c',8,28,224,20);
   for(var i=0;i<5;i++){
-    var cx=30+i*45,hh=RELOGIOS[i][0],mm=RELOGIOS[i][1];
+    var cx=CXREL[i],hh=RELOGIOS[i][0],mm=RELOGIOS[i][1];
     if(revT>0){var f=-(3-revT)*2.4;hh=((hh+f)%12+12)%12;mm=((mm+f*12)%60+60)%60}
-    if(i===4){if(d.relogio)relogio(cx,14,RELOGIOS[4][0],0,true,2);else relogio(cx,14,0,0,false,1)}
-    else{var viva=d.relogio?(t*.5):0;relogio(cx,14,hh+viva*.08,mm+viva,true,0)}
+    if(i===4){if(d.relogio)relogio(cx,38,RELOGIOS[4][0],0,true,2);else relogio(cx,38,0,0,false,1)}
+    else{var viva=d.relogio?(t*.5):0;relogio(cx,38,hh+viva*.08,mm+viva,true,0)}
   }
+  relogioQuebrado(CXQUEBR,38);
   // portão do Olho: ônix, três anéis
   R('#06070a',104,28,32,26);R('#3a2f1c',103,27,34,2);R('#101218',106,30,28,24);
   for(var rI=3;rI>=1;rI--){pkDisc(d.olho?CY:'#242a34',120,42,rI*4,rI*4);pkDisc('#101218',120,42,rI*4-1,rI*4-1)}
@@ -240,16 +248,17 @@ function lerRelogio(i){
   talk([['Você','Parado em '+hh2(h)+'. O vidro está frio e o ponteiro não treme.']]);
 }
 OBS.sub1=[
-  {x:30,y:56,my:-34,r:20,f:function(){lerRelogio(0)}},
-  {x:75,y:56,my:-34,r:20,f:function(){lerRelogio(1)}},
-  {x:165,y:56,my:-34,r:20,f:function(){lerRelogio(3)}},
-  {x:210,y:56,my:-34,r:20,f:function(){lerRelogio(4)}},
-  {x:120,y:56,my:-34,r:20,f:function(){
+  {x:26,y:56,my:-30,r:18,f:function(){lerRelogio(0)}},
+  {x:56,y:56,my:-30,r:18,f:function(){lerRelogio(1)}},
+  {x:154,y:56,my:-30,r:18,f:function(){lerRelogio(3)}},
+  {x:184,y:56,my:-30,r:18,f:function(){lerRelogio(4)}},
+  {x:214,y:56,my:-30,r:18,f:function(){talk([['Você','Vidro rachado, ferrugem e nenhum ponteiro. Este nem tenta marcar a hora.']])}},
+  {x:120,y:56,my:-28,r:20,f:function(){
     var d=D();
     if(d.olho)return go('sub4',120,148);
     if(!d.lente&&!d.v.portaVi){d.v.portaVi=1;lembrar('sub_portao','Subsolo','Na Câmara dos Relógios há um portão de ônix com três anéis giratórios. Cada anel tem oito desenhos.')}
     painelAneis()}},
-  {x:100,y:56,my:-34,r:12,f:function(){lerRelogio(2)}},
+  {x:86,y:56,my:-30,r:18,f:function(){lerRelogio(2)}},
   {x:14,y:112,my:-26,r:20,f:function(){
     var d=D();
     if(!d.relogio)return talk([['Você','Uma laje de pedra sela a porta. Em cima, uma faixa de cinco relógios: quatro parados, o quinto sem ponteiros.'],['Você','Se esses relógios têm a ver com a laje... falta o último.']]);
